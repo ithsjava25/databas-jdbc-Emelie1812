@@ -48,9 +48,22 @@ public class Main {
         }
 
         System.out.println("Login successful!\n");
+        listMoonMissions(connection);
         showMenu(scanner, connection);
 
         scanner.close();
+    }
+
+    private void listMoonMissions(Connection connection) {
+        String sql = "SELECT spacecraft FROM moon_mission";
+        try (Statement stmt = connection.createStatement();
+             ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                System.out.println(rs.getString("spacecraft"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 
     private boolean isValidLogin(Connection connection, String username, String password) {
