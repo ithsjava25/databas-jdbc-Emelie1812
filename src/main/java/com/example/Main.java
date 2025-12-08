@@ -1,8 +1,6 @@
 package com.example;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.Arrays;
 import java.util.Scanner;
 
@@ -52,6 +50,23 @@ public class Main {
         showMenu(scanner, connection);
 
         scanner.close();
+    }
+
+    private boolean isValidLogin(Connection connection, String username, String password) {
+        try {
+            String sql = "SELECT COUNT(*) FROM account WHERE name = ? AND password = ?";
+            try (PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setString(1, username);
+                stmt.setString(2, password);
+                ResultSet rs = stmt.executeQuery();
+                if (rs.next()) {
+                    return rs.getInt(1) > 0;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     /**
