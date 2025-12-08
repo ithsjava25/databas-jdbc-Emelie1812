@@ -44,6 +44,7 @@ public class Main {
 
         if (!isValidLogin(connection, username, password)) {
             System.out.println("Invalid username or password");
+            return;
         }
 
         System.out.println("Login successful!\n");
