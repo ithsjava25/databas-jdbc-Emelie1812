@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Arrays;
+import java.util.Scanner;
 
 public class Main {
 
@@ -27,10 +28,30 @@ public class Main {
         }
 
         try (Connection connection = DriverManager.getConnection(jdbcUrl, dbUser, dbPass)) {
+            runCli(connection);
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
         //Todo: Starting point for your code
+    }
+
+    private void runCli(Connection connection) {
+        Scanner scanner = new Scanner(System.in);
+
+        System.out.println("Username: ");
+        String username = scanner.nextLine();
+
+        System.out.println("Password: ");
+        String password = scanner.nextLine();
+
+        if (!isValidLogin(connection, username, password)) {
+            System.out.println("Invalid username or password");
+        }
+
+        System.out.println("Login successful!\n");
+        showMenu(scanner, connection);
+
+        scanner.close();
     }
 
     /**
