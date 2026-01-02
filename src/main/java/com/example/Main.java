@@ -47,11 +47,8 @@ public class Main {
             return;
         }
 
-        System.out.println("Login successful!\n");
-        listMoonMissions(connection);
         showMenu(scanner, connection);
 
-        scanner.close();
     }
 
     private void listMoonMissions(Connection connection) {
@@ -125,28 +122,20 @@ public class Main {
     }
 
     private void deleteAccount(Scanner scanner, Connection connection) {
-        System.out.println("user_id");
-        String input =  scanner.nextLine();
-        int userId;
+        System.out.println("User id: ");
+        String userId =  scanner.nextLine();
 
-        try {
-            userId = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid user_id. Must be a number.");
-            return;
-        }
-
-        String sql = "DELETE FROM account WHERE id = ?";
+        String sql = "DELETE FROM account WHERE user_id = ?";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setInt(1, userId);
+            stmt.setString(1, userId);
 
             int rowsDeleted = stmt.executeUpdate();
 
             if (rowsDeleted > 0) {
-                System.out.println("Account deleted!");
+                System.out.println("deleted");
             } else {
-                System.out.println("No account found with user_id" + userId);
+                System.out.println("No account found");
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -154,16 +143,10 @@ public class Main {
     }
 
     private void updateAccountPassword(Scanner scanner, Connection connection) {
-        System.out.println("user_id: ");
-        String input = scanner.nextLine();
-        int userId;
+        System.out.println("User id: ");
+        String username = scanner.nextLine();
 
-        try {
-            userId = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid user_id. Must be a number.");
-            return;
-        }
+
         System.out.println("new password: ");
         String newPassword = scanner.nextLine();
 
@@ -171,14 +154,14 @@ public class Main {
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, newPassword);
-            stmt.setInt(2, userId);
+            stmt.setString(2, username);
 
             int rowsUpdated = stmt.executeUpdate();
 
             if (rowsUpdated > 0) {
-                System.out.println("Password updated!");
+                System.out.println("updated");
             } else {
-                System.out.println("No accuont found with user_id" + userId);
+                System.out.println("No account found");
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -198,13 +181,16 @@ public class Main {
         System.out.println("password: ");
         String password = scanner.nextLine();
 
-        String sql = "INSERT INTO account (first_name, last_name, ssn, password) VALUES (?, ?, ?, ?)";
+        String name = firstName.substring(0, 3) + lastName.substring(0, 3);
+
+        String sql = "INSERT INTO account (name, first_name, last_name, ssn, password) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
-            stmt.setString(1, firstName);
-            stmt.setString(2, lastName);
-            stmt.setString(3, ssn);
-            stmt.setString(4, password);
+            stmt.setString(1, name);
+            stmt.setString(2, firstName);
+            stmt.setString(3, lastName);
+            stmt.setString(4, ssn);
+            stmt.setString(5, password);
 
             int rowsAffected = stmt.executeUpdate();
 
@@ -220,23 +206,17 @@ public class Main {
 
     private void countMissionsForYear(Scanner scanner, Connection connection) {
         System.out.println("year: ");
-        String input = scanner.nextLine();
-        int year;
 
-        try {
-            year = Integer.parseInt(input);
-        } catch (NumberFormatException e) {
-            System.out.println("Invalid year. Must be a number.");
-            return;
-        }
+        int year = Integer.parseInt(scanner.nextLine());
 
-        String sql = "SELECT COUNT(*) FROM moon_mission WHERE launch_year = ?";
+        String sql = "SELECT COUNT(*) FROM moon_mission WHERE year(launch_date) = ?";
+
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, year);
             ResultSet rs = stmt.executeQuery();
+
             if (rs.next()) {
-                System.out.println(rs.getInt(1));
-            }
+                System.out.println(year + ": " + rs.getInt(1));            }
         } catch (SQLException e) {
             e.printStackTrace();
         }
@@ -253,16 +233,15 @@ public class Main {
             System.out.println("Invalid ID. Must be a number.");
             return;
         }
-        String sql = "SELECT * FROM moon_mission WHERE id = ?";
+        String sql = "SELECT * FROM moon_mission WHERE mission_id = ?";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setInt(1, missionId);
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                System.out.println("Mission ID: " + rs.getInt("id"));
-                System.out.println("Spacecraft" + rs.getString("spacecraft"));
-                System.out.println("Launch Year: " + rs.getInt("launch_year"));
-                System.out.println("Description: " + rs.getString("description"));
+                System.out.println("Spacecraft: " + rs.getString("spacecraft"));
+                System.out.println("Launch date: " + rs.getDate("launch_date"));
+                System.out.println("Outcome: " + rs.getString("outcome"));
             } else {
                 System.out.println("No mission found with ID " + missionId);
             }
